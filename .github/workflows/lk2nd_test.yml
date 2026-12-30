@@ -1,0 +1,31 @@
+name: Build lk2nd-msm8952
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make python3 gcc-arm-none-eabi device-tree-compiler libfdt-dev tar
+
+      - name: Build lk2nd-msm8952
+        run: |
+          make -j$(nproc) TOOLCHAIN_PREFIX=arm-none-eabi- lk2nd-msm8952
+          SIZE=$(stat -c%s build-lk2nd-msm8952/lk2nd.img)
+          echo "lk2nd.img size: $SIZE bytes"
+          test "$SIZE" -lt 524288
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lk2nd-msm8952
+          path: build-lk2nd-msm8952/lk2nd.img
